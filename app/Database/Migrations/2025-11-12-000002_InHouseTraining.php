@@ -4,7 +4,7 @@ namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
 
-class Kehadiran extends Migration
+class InHouseTraining extends Migration
 {
     public function up()
     {

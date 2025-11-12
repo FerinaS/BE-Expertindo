@@ -1,11 +1,10 @@
 <?php
 
 namespace App\Controllers;
-use CodeIgniter\RESTful\ResourceController;
 
+use CodeIgniter\RESTful\ResourceController;
 use App\Models\UserModel;
 use App\Libraries\JWTLib;
-use CodeIgniter\Controller;
 
 class AuthController extends ResourceController
 {
@@ -29,7 +28,7 @@ class AuthController extends ResourceController
     // Generate token
     $jwt = new JWTLib();
     $token = $jwt->encode([
-        'user_id' => $user['id'],
+        'id_user' => $user['id'],
         'exp' => time() + 3600
     ]);
 
@@ -37,7 +36,7 @@ class AuthController extends ResourceController
     return $this->respond([
         'status' => 200,
         'token' => $token,
-        'user_id' => $user['id'],
+        'id_user' => $user['id'],
         'email' => $user['email'],
         'user' => [
         'id' => $user['id'], // pastikan kolom ini ada
@@ -114,5 +113,4 @@ class AuthController extends ResourceController
             'message' => 'Logout berhasil'
         ])->setHeader('Access-Control-Allow-Origin', '*');
     }
-   
 }
