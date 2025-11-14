@@ -5,7 +5,7 @@ namespace App\Controllers;
 use App\Models\TestimoniModel;
 use CodeIgniter\RESTful\ResourceController;
 
-class Testimoni extends ResourceController
+class TestimoniController extends ResourceController
 {
     protected $modelName = TestimoniModel::class;
     protected $format    = 'json';

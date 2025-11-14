@@ -2,12 +2,12 @@
 
 namespace App\Controllers;
 
-use App\Models\InHouseTrainingModel;
+use App\Models\JadwalModel;
 use CodeIgniter\RESTful\ResourceController;
 
-class InHouseTraining extends ResourceController
+class JadwalController extends ResourceController
 {
-    protected $modelName = InHouseTrainingModel::class;
+    protected $modelName = JadwalModel::class;
     protected $format    = 'json';
 
     public function index()
@@ -18,16 +18,16 @@ class InHouseTraining extends ResourceController
     public function show($id = null)
     {
         $data = $this->model->find($id);
-        return $data ? $this->respond($data) : $this->failNotFound('Data training tidak ditemukan');
+        return $data ? $this->respond($data) : $this->failNotFound('Jadwal tidak ditemukan');
     }
 
     public function create()
     {
         $data = $this->request->getJSON(true);
         if ($this->model->insert($data)) {
-            return $this->respondCreated($data, 'Data training berhasil dibuat');
+            return $this->respondCreated($data, 'Jadwal berhasil dibuat');
         }
-        return $this->fail('Gagal menambahkan data training');
+        return $this->fail('Gagal menambahkan jadwal');
     }
 
     public function update($id = null)
@@ -36,14 +36,14 @@ class InHouseTraining extends ResourceController
         if ($this->model->update($id, $data)) {
             return $this->respond(['status' => 'success', 'data' => $data]);
         }
-        return $this->fail('Gagal memperbarui data training');
+        return $this->fail('Gagal memperbarui jadwal');
     }
 
     public function delete($id = null)
     {
         if ($this->model->delete($id)) {
-            return $this->respondDeleted(['id' => $id, 'message' => 'Data training dihapus']);
+            return $this->respondDeleted(['id' => $id, 'message' => 'Jadwal dihapus']);
         }
-        return $this->failNotFound('Data training tidak ditemukan');
+        return $this->failNotFound('Jadwal tidak ditemukan');
     }
 }

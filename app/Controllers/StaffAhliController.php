@@ -2,12 +2,12 @@
 
 namespace App\Controllers;
 
-use App\Models\ArtikelModel;
+use App\Models\StaffAhliModel;
 use CodeIgniter\RESTful\ResourceController;
 
-class Artikel extends ResourceController
+class StaffAhliController extends ResourceController
 {
-    protected $modelName = ArtikelModel::class;
+    protected $modelName = StaffAhliModel::class;
     protected $format    = 'json';
 
     public function index()
@@ -18,16 +18,16 @@ class Artikel extends ResourceController
     public function show($id = null)
     {
         $data = $this->model->find($id);
-        return $data ? $this->respond($data) : $this->failNotFound('Artikel tidak ditemukan');
+        return $data ? $this->respond($data) : $this->failNotFound('Staff ahli tidak ditemukan');
     }
 
     public function create()
     {
         $data = $this->request->getJSON(true);
         if ($this->model->insert($data)) {
-            return $this->respondCreated($data, 'Artikel berhasil dibuat');
+            return $this->respondCreated($data, 'Staff ahli berhasil ditambahkan');
         }
-        return $this->fail('Gagal menambahkan artikel');
+        return $this->fail('Gagal menambahkan staff ahli');
     }
 
     public function update($id = null)
@@ -36,14 +36,14 @@ class Artikel extends ResourceController
         if ($this->model->update($id, $data)) {
             return $this->respond(['status' => 'success', 'data' => $data]);
         }
-        return $this->fail('Gagal memperbarui artikel');
+        return $this->fail('Gagal memperbarui data staff ahli');
     }
 
     public function delete($id = null)
     {
         if ($this->model->delete($id)) {
-            return $this->respondDeleted(['id' => $id, 'message' => 'Artikel dihapus']);
+            return $this->respondDeleted(['id' => $id, 'message' => 'Staff ahli dihapus']);
         }
-        return $this->failNotFound('Artikel tidak ditemukan');
+        return $this->failNotFound('Staff ahli tidak ditemukan');
     }
 }

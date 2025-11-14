@@ -2,115 +2,83 @@
 
 namespace App\Controllers;
 
-use CodeIgniter\RESTful\ResourceController;
 use App\Models\UserModel;
-use App\Libraries\JWTLib;
+use CodeIgniter\RESTful\ResourceController;
 
 class AuthController extends ResourceController
 {
-    public function login()
-{
-    $json = $this->request->getJSON();
-    
-    // Validasi input
-    if (!$json || !isset($json->email) || !isset($json->password)) {
-        return $this->fail('Bad Request', 400);
-    }
+    protected $modelName = UserModel::class;
+    protected $format    = 'json';
 
-    // Cek kredensial
-    $userModel = new \App\Models\UserModel();
-    $user = $userModel->where('email', $json->email)->first();
-
-    if (!$user || !password_verify($json->password, $user['password'])) {
-        return $this->failUnauthorized('Invalid credentials');
-    }
-
-    // Generate token
-    $jwt = new JWTLib();
-    $token = $jwt->encode([
-        'id_user' => $user['id'],
-        'exp' => time() + 3600
-    ]);
-
-    // Response yang lebih lengkap
-    return $this->respond([
-        'status' => 200,
-        'token' => $token,
-        'id_user' => $user['id'],
-        'email' => $user['email'],
-        'user' => [
-        'id' => $user['id'], // pastikan kolom ini ada
-        'email' => $user['email'],
-        'role' => $user['role'] 
-        ] // pastik
-        // Tambahkan field lain jika diperlukan
-    ]);
-}
-
-   public function register()
+    // Tes koneksi API
+    public function index()
     {
-        try {
-            $json = $this->request->getJSON(true);  // Tambahkan true untuk mengembalikan array
-            
-            // Validasi input
-            if (!$json || empty($json['email']) || empty($json['password']) || empty($json['role'])) {
-                return $this->respond([
-                    'status' => 400,
-                    'message' => 'Bad Request: Missing required fields'
-                ], 400);
-            }
-            
-            $userModel = new UserModel();
-    
-            // Cek jika email sudah digunakan
-            if ($userModel->where('email', $json['email'])->first()) {
-                return $this->respond([
-                    'status' => 409,
-                    'message' => 'Email already in use'
-                ], 409);
-            }
-    
-            // Hash password
-            $hashedPassword = password_hash($json['password'], PASSWORD_BCRYPT);
-    
-            // Simpan pengguna baru
-            $userData = [
-                'email' => $json['email'],
-                'password' => $hashedPassword,
-                'role' => $json['role']
-            ];
-    
-            $userModel->insert($userData);
-    
-            // Buat respons sukses
-            return $this->respondCreated([
-                'status' => 201,
-                'message' => 'Registration successful',
-                'user' => [
-                    'id' => $userModel->getInsertID(),
-                    'email' => $json['email']
-                ]
-            ]);
-            
-        } catch (\Exception $e) {
-            return $this->respond([
-                'status' => 500,
-                'message' => 'Server error: ' . $e->getMessage()
-            ], 500);
-        }
+        return $this->respond(['status' => 'API Auth aktif']);
     }
 
+    // REGISTER
+    public function register()
+    {
+        $data = $this->request->getJSON(true);
 
+        if (empty($data['email']) || empty($data['password'])) {
+            return $this->fail(['error' => 'Email dan password wajib diisi']);
+        }
+
+        // Cek apakah email sudah ada
+        if ($this->model->where('email', $data['email'])->first()) {
+            return $this->fail(['error' => 'Email sudah terdaftar']);
+        }
+
+        // Hash password
+        $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
+        $data['role'] = $data['role'] ?? 'user';
+
+        if ($this->model->insert($data)) {
+            return $this->respondCreated([
+                'status' => 'success',
+                'message' => 'User berhasil didaftarkan',
+                'data' => ['email' => $data['email']]
+            ]);
+        }
+
+        return $this->fail('Gagal membuat user');
+    }
+
+    // LOGIN
+    public function login()
+    {
+        $data = $this->request->getJSON(true);
+        $email = $data['email'] ?? '';
+        $password = $data['password'] ?? '';
+
+        // Cek user
+        $user = $this->model->where('email', $email)->first();
+
+        if (!$user) {
+            return $this->fail(['error' => 'Email tidak ditemukan']);
+        }
+
+        // Verifikasi password
+        if (!password_verify($password, $user['password'])) {
+            return $this->fail(['error' => 'Password salah']);
+        }
+
+        // Sukses login
+        return $this->respond([
+            'status' => 'success',
+            'message' => 'Login berhasil',
+            'user' => [
+                'id_user' => $user['id_user'],
+                'email' => $user['email'],
+                'role' => $user['role']
+            ]
+        ]);
+    }
+
+    // LOGOUT
     public function logout()
     {
-        // Handle OPTIONS request for CORS preflight
-        if ($this->request->getMethod() === 'options') {
-            return $this->response->setStatusCode(200);
-        }
-
-        return $this->respond([
-            'status' => 200,
-            'message' => 'Logout berhasil'
-        ])->setHeader('Access-Control-Allow-Origin', '*');
+        return $this->respond(['status' => 'success', 'message' => 'Logout berhasil']);
     }
 }
